@@ -1,0 +1,124 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const yaml = require('../assets/yaml-lite.js');
+const core = require('../assets/portal-core.js');
+const fromRoot = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+
+for (const file of ['portal.yaml', 'examples/studio-resources.yaml']) {
+  test(`fallback YAML parser loads ${file}`, () => {
+    const parsed = yaml.parse(fromRoot(file));
+    assert.ok(Array.isArray(parsed.sections));
+    assert.ok(parsed.sections.length >= 2);
+    const config = core.normaliseConfig(parsed, 'https://example.org/purtl/index.html');
+    assert.ok(config.sections.length >= 2);
+    assert.ok(core.linkCount(config.sections) > 0);
+    assert.deepEqual(config.warnings, []);
+  });
+}
+
+test('list, grid, text and pinning coexist without duplicated entries', () => {
+  const config = core.normaliseConfig(yaml.parse(fromRoot('portal.yaml')), 'https://example.org/purtl/');
+  assert.equal(config.sections[0].layout, 'list');
+  assert.equal(config.sections[1].layout, 'grid');
+  assert.equal(config.pinned.length, 3);
+  assert.ok(config.sections[0].items.some(item => item.type === 'text'));
+  assert.equal(config.sections[0].items.filter(item => item.title === 'Moodle').length, 1);
+  assert.equal(core.linkCount(config.sections), 11);
+});
+
+test('filters return matches, section-title matches and no duplicates', () => {
+  const config = core.normaliseConfig(yaml.parse(fromRoot('portal.yaml')));
+  const map = core.filterSections(config.sections, 'map playground');
+  assert.equal(map.length, 1);
+  assert.equal(map[0].items.filter(item => item.type === 'link').length, 1);
+  const teaching = core.filterSections(config.sections, 'Teaching and administration');
+  assert.equal(teaching.length, 1);
+  assert.ok(teaching[0].items.length > 1);
+  assert.equal(core.filterSections(config.sections, 'no-such-resource').length, 0);
+});
+
+test('unsafe URL schemes are rejected', () => {
+  for (const link of ['javascript:alert(1)', 'data:text/html,abc', 'file:///etc/passwd', 'vbscript:msgbox(1)']) {
+    assert.equal(core.safeUrl(link, 'https://example.org/'), null);
+  }
+  assert.ok(core.safeUrl('/other/tool/', 'https://example.org/purtl/'));
+  assert.ok(core.safeUrl('https://www.w3.org/', 'https://example.org/'));
+  assert.ok(core.safeUrl('mailto:tutor@example.org', 'https://example.org/'));
+});
+
+test('disabled section, disabled link and untrusted URL do not render', () => {
+  const config = core.normaliseConfig({ sections: [
+    { title:'Hidden', enabled:false, items:[{title:'Hidden', url:'https://example.org'}] },
+    { title:'Shown', items:[
+      {title:'Not enabled',url:'https://example.org',enabled:false},
+      {title:'Unsafe',url:'javascript:alert(1)',pinned:true},
+      {title:'Safe',url:'https://example.org',pinned:true}
+    ] }
+  ] });
+  assert.equal(config.sections.length, 1);
+  assert.equal(core.linkCount(config.sections), 1);
+  assert.equal(config.pinned.length, 1);
+  assert.equal(config.warnings.length, 1);
+});
+
+test('period supports manual terms, semesters and dated automatic schedules', () => {
+  const date = new Date(2027, 7, 8);
+  assert.equal(core.periodLabel({ enabled:true,mode:'manual',system:'terms',year:2027,current:3 }, date), '2027 · TERM 3');
+  assert.equal(core.periodLabel({ enabled:true,mode:'manual',system:'semesters',year:2027,current:2 }, date), '2027 · SEM 2');
+  assert.equal(core.periodLabel({ enabled:false },date), '');
+  const auto = { enabled: true, mode: 'automatic', system:'semesters', year: 2027, schedule: [
+    { current:1,start:'2027-02-01',end:'2027-06-30' },
+    { current:2,start:'2027-07-01',end:'2027-11-20' }
+  ] };
+  assert.equal(core.periodLabel(auto,date), '2027 · SEM 2');
+  assert.equal(core.periodLabel(auto,new Date(2027,11,8)), '2027');
+});
+
+test('YAML parsing supports comments, double and single quoted strings, folded text and nested mappings', () => {
+  const config = yaml.parse(`\nportal:\n  title: 'It''s Purtl' # trailing\n  period:\n    year: 2027\nsections:\n  - title: "Tools: and references"\n    layout: grid\n    items:\n      - type: text\n        content: >\n          Hello there\n          from here\n      - type: link\n        title: Link\n        url: "https://example.org/a#fragment"\n        pinned: true\n`);
+  assert.equal(config.portal.title, "It's Purtl");
+  assert.equal(config.sections[0].items[0].content, 'Hello there from here');
+  assert.equal(config.sections[0].items[1].url, 'https://example.org/a#fragment');
+});
+
+test('browser script renders the portal and filters through its search control', async () => {
+  const vm = require('node:vm');
+  class Element {
+    constructor(tag = 'div') {
+      this.tagName = tag.toUpperCase(); this.children = []; this.dataset = {}; this.attributes = {};
+      this.listeners = {}; this.textContent = ''; this.className = ''; this.hidden = false;
+    }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = [...children]; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(type, listener) { this.listeners[type] = listener; }
+    focus() {}
+  }
+  const ids = [...fromRoot('index.html').matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
+  const document = {
+    title: '',
+    getElementById: id => { assert.ok(elements[id], `Missing DOM ID ${id}`); return elements[id]; },
+    createElement: tag => new Element(tag),
+    addEventListener: () => {},
+    activeElement: null
+  };
+  const browser = {
+    window: { PurtlCore: core, PurtlYamlLite: yaml, location: { href: 'http://localhost:8000/', protocol: 'http:' } },
+    document, console,
+    fetch: async () => ({ ok:true, text:async() => fromRoot('portal.yaml') })
+  };
+  vm.runInNewContext(fromRoot('assets/portal.js'), browser);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(elements['portal-title'].textContent, 'Teaching resources');
+  assert.equal(elements['workspace'].hidden, false);
+  assert.equal(elements['quick-access'].hidden, false);
+  assert.equal(elements['pinned-items'].children.length, 3);
+  assert.equal(elements['sections'].children.length, 3);
+  elements['resource-search'].listeners.input({ target: { value: 'map' } });
+  assert.equal(elements['quick-access'].hidden, true);
+  assert.equal(elements['sections'].children.length, 1);
+  assert.equal(elements['sections'].children[0].id, 'playgrounds');
+});

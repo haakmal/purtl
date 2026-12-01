@@ -1,0 +1,47 @@
+# Optional second example: copy this to portal.yaml to try a different use case.
+portal:
+  title: "Studio index"
+  eyebrow: "TOOLS AND REFERENCES"
+  description: "A quick-reference library for creative practice."
+  footer: "Curated for the studio."
+
+quick_access:
+  enabled: true
+  title: "Frequently used"
+
+settings:
+  search: true
+
+sections:
+  - id: start
+    title: "Starting points"
+    layout: grid
+    items:
+      - type: link
+        title: "Design references"
+        description: "Examples, methods and inspiration."
+        icon: "book-open"
+        url: "https://example.org/"
+        pinned: true
+      - type: link
+        title: "Project archive"
+        description: "Recent work and shared documents."
+        icon: "archive"
+        url: "https://example.org/"
+  - id: useful
+    title: "Useful links"
+    layout: list
+    items:
+      - type: text
+        content: "This alternative configuration demonstrates reuse beyond teaching."
+      - type: link
+        title: "Lucide"
+        description: "Open source icon library."
+        icon: "shapes"
+        url: "https://lucide.dev/icons/"
+        pinned: true
+      - type: link
+        title: "MDN Web Docs"
+        description: "Web standards and implementation resources."
+        icon: "code-2"
+        url: "https://developer.mozilla.org/"

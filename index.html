@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Purtl — a configurable portal for curated links and resources.">
+  <title>Purtl</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script defer src="assets/yaml-lite.js"></script>
+  <script defer src="assets/portal-core.js"></script>
+  <script defer src="assets/portal.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to resources</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="./" aria-label="Purtl home">
+        <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>purtl<span class="wordmark-period">.</span></span>
+      </a>
+      <div class="topbar-right">
+        <span class="topbar-caption" id="topbar-caption" hidden></span>
+        <span class="period-badge" id="period-badge" hidden></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <div class="intro">
+      <div class="intro-copy">
+        <div class="overline" id="portal-eyebrow" hidden></div>
+        <h1 id="portal-title">Loading portal…</h1>
+        <p id="portal-description" class="portal-description"></p>
+      </div>
+      <div class="search-wrap" id="search-wrap" hidden>
+        <label class="sr-only" for="resource-search">Search resources</label>
+        <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+        <input id="resource-search" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false">
+        <span class="search-key" id="search-key" aria-hidden="true">/</span>
+      </div>
+    </div>
+
+    <div id="message" class="message" role="alert" hidden></div>
+
+    <div class="workspace" id="workspace" hidden>
+      <aside class="contents" aria-label="Portal navigation">
+        <div class="contents-sticky">
+          <div class="contents-label">CONTENTS</div>
+          <nav class="contents-nav" id="contents-nav" aria-label="Sections"></nav>
+          <div class="contents-meta" id="contents-meta"></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="main">
+        <section class="pinned-section" id="quick-access" hidden aria-labelledby="quick-access-title">
+          <div class="section-heading pinned-heading">
+            <div class="section-heading-copy">
+              <div class="section-kicker" id="quick-access-eyebrow" hidden></div>
+              <h2 id="quick-access-title"></h2>
+            </div>
+            <div class="section-detail" id="pinned-count"></div>
+          </div>
+          <div id="pinned-items" class="quick-grid"></div>
+        </section>
+        <div id="sections"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <i data-lucide="search-x" aria-hidden="true"></i>
+          <h2>No matching resources</h2>
+          <p>Try another keyword or clear your search.</p>
+          <button id="clear-search" type="button">Clear search <span aria-hidden="true">↗</span></button>
+        </div>
+      </main>
+    </div>
+    <footer class="footer">
+      <span id="footer-copy"></span>
+      <span class="footer-mark">Made with <strong>purtl.</strong></span>
+    </footer>
+  </div>
+</body>
+</html>
