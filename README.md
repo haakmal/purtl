@@ -12,8 +12,8 @@ No CMS, database, sign-in, JavaScript framework or build step is required.
 - **Two section layouts:** choose `layout: list` or `layout: grid` independently for each section.
 - **Quick Access:** `pinned: true` adds a shortcut while keeping the original link in its section.
 - **Optional title area and footer:** independently show or hide either region without changing the other; footer supports an editable text line and link collection.
-- **Compact search:** filter links using the search box or press `/` to focus it. Search remains available when the title area is hidden.
-- **Configurable identity:** two hex colour values, Lucide icons, and an optional term/semester label.
+- **Prominent header search:** a wide, responsive search field lives in the global header; press `/` to focus it. The title area can be shown or hidden independently.
+- **Configurable identity:** an editable header title (`portal.header.title`, default `purtl`), two hex colours, Lucide icons and an optional term/semester label.
 - **Static deployment:** works on GitHub Pages or any HTTP static server, including subdirectories.
 
 ## Quick start
@@ -34,6 +34,8 @@ Do not open `index.html` using `file://`; browsers generally block loading the a
 
 ```yaml
 portal:
+  header:
+    title: "My portal"
   title: "My resource portal"
   description: "Useful links, collected in one place."
   title_area:
@@ -82,23 +84,25 @@ sections:
         icon: "wrench"
 ```
 
-Set `portal.title_area.enabled: false` to hide the large title/description surface. Set `portal.footer.enabled: false` to hide the entire footer (including its links and credit). These switches are independent. If the title area is hidden and search is enabled, search remains accessible in a compact row.
+Set `portal.header.title: "My portal"` to customise the header label independently of the page title. If omitted or blank, the header displays **purtl.**
+
+Set `portal.title_area.enabled: false` to hide the large title/description surface. Set `portal.footer.enabled: false` to hide the entire footer (including its links and credit). These switches are independent. Search stays in the global header regardless of the title-area setting, so disabling the title does not leave an empty search row or additional top gap.
 
 ## Documentation
 
 Detailed guides are maintained in **[`docs/`](docs/README.md)**:
 
-| Guide | Covers |
-| --- | --- |
-| [Getting started](docs/getting-started.md) | Local setup, editing, and previewing example portals |
-| [Configuration reference](docs/configuration.md) | Complete YAML fields, defaults, validation and footer links |
-| [Layouts and content](docs/layouts-and-content.md) | Lists, grids, text blocks, pinned links and search |
-| [Appearance and icons](docs/appearance-and-icons.md) | Primary/accent colours, Lucide, and CSS adjustments |
-| [Academic period](docs/academic-period.md) | Manual or date-based term/semester labels |
-| [Deployment](docs/deployment.md) | GitHub Pages, subdirectories and static hosting |
-| [Development](docs/development.md) | Architecture, testing, compatibility and contributing |
-| [Troubleshooting](docs/troubleshooting.md) | Common configuration and browser issues |
-| [Publishing checklist](docs/publishing-checklist.md) | Public-repository review, licensing and security |
+| Guide                                                | Covers                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------- |
+| [Getting started](docs/getting-started.md)           | Local setup, editing, and previewing example portals        |
+| [Configuration reference](docs/configuration.md)     | Complete YAML fields, defaults, validation and footer links |
+| [Layouts and content](docs/layouts-and-content.md)   | Lists, grids, text blocks, pinned links and search          |
+| [Appearance and icons](docs/appearance-and-icons.md) | Primary/accent colours, Lucide, and CSS adjustments         |
+| [Academic period](docs/academic-period.md)           | Manual or date-based term/semester labels                   |
+| [Deployment](docs/deployment.md)                     | GitHub Pages, subdirectories and static hosting             |
+| [Development](docs/development.md)                   | Architecture, testing, compatibility and contributing       |
+| [Troubleshooting](docs/troubleshooting.md)           | Common configuration and browser issues                     |
+| [Publishing checklist](docs/publishing-checklist.md) | Public-repository review, licensing and security            |
 
 ## Repository structure
 
@@ -136,4 +140,4 @@ Purtl has no built-in analytics, accounts or storage. **Anything in `portal.yaml
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull-request guidance. Purtl is supplied under the [MIT License](LICENSE). Review the copyright attribution and sample content before publishing your own public fork.
 
-Purtl v0.3.0. See [CHANGELOG.md](CHANGELOG.md) for changes.
+Purtl v0.3.1. See [CHANGELOG.md](CHANGELOG.md) for changes.

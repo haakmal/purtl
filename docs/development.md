@@ -27,7 +27,7 @@ docs/                    This documentation set
 4. The renderer sets colours, optional title/search/footer states, pinned links and all sections.
 5. Search re-renders matching sections, with pinned shortcuts hidden while a query is active.
 
-The title area, footer and search are independent switches; they must not be coupled in future UI changes.
+The title area, footer and search are independent switches; they must not be coupled in future UI changes. Search belongs to the global header, not the introductory panel. When the title area is disabled, no introduction or search-only spacer should be rendered.
 
 ## Dependencies
 

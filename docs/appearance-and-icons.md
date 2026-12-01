@@ -18,7 +18,7 @@ The CSS variables in `assets/styles.css` are `--primary`, `--accent`, `--primary
 
 ## Title and footer regions
 
-Set `portal.title_area.enabled: true` to show a soft primary-tinted introductory surface with title and description. With `false`, that surface disappears; search stays available as a smaller, plain toolbar if enabled. Footer display is independent of this setting.
+Set `portal.title_area.enabled: true` to show a soft primary-tinted introductory surface with title and description. With `false`, that surface disappears entirely. Search remains in the global header at the same prominent size, when enabled; no placeholder row remains. Footer display is independent of this setting.
 
 Footer links form a compact navigation row in a muted text style, with a small directional icon and a colour change on hover or focus. They wrap naturally on smaller screens. Use short link titles, generally one to three words, such as `Contact`, `Policies` or `Feedback`. The footer's text, links and optional Purtl credit can be configured individually; see [Configuration](configuration.md#footer).
 

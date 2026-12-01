@@ -55,9 +55,9 @@ Quick Access uses a card presentation independent of the source section's list/g
 
 ## Search
 
-The search field matches link titles, descriptions, tags, and section headings/descriptions. It does not search text notes or footer links. A matching section heading/description shows all links and notes in that section. A matching individual link shows its section, with only matching links. Press `/` from elsewhere on the page to focus search and **Esc** to clear search; if the field is already empty, Esc removes focus.
+The wide search field sits in the global header on desktop and occupies its own full-width header row on narrower screens. It matches link titles, descriptions, tags, and section headings/descriptions. It does not search text notes or footer links. A matching section heading/description shows all links and notes in that section. A matching individual link shows its section, with only matching links. Press `/` from elsewhere on the page to focus search and **Esc** to clear search; if the field is already empty, Esc removes focus.
 
-The title area (`portal.title_area.enabled`) and the search control (`settings.search`) are independent. With the title area disabled, search moves into a compact row above the sections. With search disabled too, the row is absent.
+The title area (`portal.title_area.enabled`) and the search control (`settings.search`) are independent. The search field stays in the header in both cases. Disabling the title area removes the entire introductory panel and its spacing; disabling search removes the field without affecting the title area.
 
 ## Accessibility and responsive behaviour
 

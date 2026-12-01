@@ -18,10 +18,16 @@
   <a class="skip-link" href="#main">Skip to resources</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="wordmark" href="./" aria-label="Purtl home">
+      <a class="wordmark" id="header-wordmark" href="./" aria-label="Purtl home">
         <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-        <span>purtl<span class="wordmark-period">.</span></span>
+        <span class="wordmark-name" id="header-title">purtl</span><span class="wordmark-period" id="header-dot" aria-hidden="true">.</span>
       </a>
+      <div class="search-wrap" id="search-wrap" hidden>
+        <label class="sr-only" for="resource-search">Search resources</label>
+        <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+        <input id="resource-search" type="search" placeholder="Find a resource…" autocomplete="off" spellcheck="false">
+        <span class="search-key" id="search-key" aria-hidden="true">/</span>
+      </div>
       <div class="topbar-right">
         <span class="topbar-caption" id="topbar-caption" hidden></span>
         <span class="period-badge" id="period-badge" hidden></span>
@@ -35,12 +41,6 @@
         <div class="portal-label" id="portal-eyebrow" hidden></div>
         <h1 id="portal-title">Loading portal…</h1>
         <p id="portal-description" class="portal-description"></p>
-      </div>
-      <div class="search-wrap" id="search-wrap" hidden>
-        <label class="sr-only" for="resource-search">Search resources</label>
-        <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
-        <input id="resource-search" type="search" placeholder="Find a resource…" autocomplete="off" spellcheck="false">
-        <span class="search-key" id="search-key" aria-hidden="true">/</span>
       </div>
     </div>
 

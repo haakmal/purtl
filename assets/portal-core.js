@@ -65,6 +65,7 @@
     const theme = normaliseTheme(raw.theme, warnings);
     const sections = [];
     const titleArea = isObject(portal.title_area) ? portal.title_area : {};
+    const header = isObject(portal.header) ? portal.header : {};
     // The old footer text form remains valid for existing installations.
     const footerSource = isObject(portal.footer) ? portal.footer : { text: portal.footer };
     const footerLinks = [];
@@ -119,6 +120,7 @@
     return {
       portal: {
         title: asString(portal.title) || 'Resource portal',
+        headerTitle: asString(header.title) || 'purtl',
         description: asString(portal.description),
         eyebrow: asString(portal.eyebrow),
         caption: asString(portal.caption),

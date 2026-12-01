@@ -1,140 +1,233 @@
-# PURTL / example teaching resources portal
-# Edit this file to customise the portal. See README.md for all supported fields.
+# ============================================================
+# PURTL / Example Portal
+# A lightweight, YAML-driven collection of useful resources.
+# ============================================================
+
+# PORTAL IDENTITY
 portal:
-  title: "Teaching resources"
-  description: "Tools, references and essential links for the teaching team, all in one place."
+  header:
+    title: "My Portal"
+
+  title: "A curated collection of resources"
+  description: "A curated corner of the web. Discover useful tools, explore collections, and keep good resources close at hand."
+
   title_area:
-    enabled: false # set false to hide the title and description
+    enabled: false
 
   footer:
-    enabled: true # independent of the title area
-    text: "A curated collection of resources."
+    enabled: true
+    text: "A small collection of useful things."
     show_credit: true
+
     links:
-      - title: "University website"
-        url: "https://www.unsw.edu.au/"
+      - title: "GitHub"
+        url: "https://github.com/"
+
+      - title: "Open Source Guides"
+        url: "https://opensource.guide/"
+
       - title: "Accessibility"
         url: "https://www.w3.org/WAI/"
 
+  # Optional period indicator.
+  # Useful for academic, seasonal or time-based portals.
   period:
-    enabled: true
-    mode: manual # manual or automatic
-    system: terms # terms, semesters or custom
-    year: 2027 # a year or auto
-    current: 1 # term or semester number in manual mode
+    enabled: false
+    mode: manual
+    system: semesters
+    year: auto
+    current: 1
 
-# Optional appearance settings (hex colour codes).
-# Defaults: indigo / teal. Both colours can be changed independently.
+# APPEARANCE
+# Choose any valid 3- or 6-digit hex colours.
 theme:
   primary: "#4f46e5"
   accent: "#0f766e"
 
+# QUICK ACCESS
+# Automatically populated from links marked pinned: true.
 quick_access:
   enabled: true
   title: "Quick access"
 
+# GENERAL SETTINGS
 settings:
   search: true
 
+# ============================================================
+# SECTIONS
+# Sections can use layout: grid or layout: list.
+# Items support links and lightweight text blocks.
+# ============================================================
+
 sections:
-  - id: teaching
-    title: "Teaching and administration"
-    description: "Essential systems and common reference material."
+  # ----------------------------------------------------------
+  # EXPLORE
+  # Grid layout example
+  # ----------------------------------------------------------
+  - id: explore
+    title: "Explore & Discover"
+    description: "Interesting places, open collections and things worth exploring."
+    layout: grid
+    enabled: true
+
+    items:
+      - type: link
+        title: "Internet Archive"
+        description: "Explore a vast digital library of books, media and archived websites."
+        url: "https://archive.org/"
+        icon: "archive"
+        pinned: true
+
+      - type: link
+        title: "OpenStreetMap"
+        description: "Explore an open, collaboratively maintained map of the world."
+        url: "https://www.openstreetmap.org/"
+        icon: "map"
+
+      - type: link
+        title: "Project Gutenberg"
+        description: "Discover thousands of free ebooks and literary classics."
+        url: "https://www.gutenberg.org/"
+        icon: "book-open"
+
+      - type: link
+        title: "NASA Images"
+        description: "Discover imagery from space exploration and scientific missions."
+        url: "https://images.nasa.gov/"
+        icon: "orbit"
+
+      - type: link
+        title: "Wikimedia Commons"
+        description: "Browse an extensive library of freely usable media."
+        url: "https://commons.wikimedia.org/"
+        icon: "images"
+
+      - type: link
+        title: "Our World in Data"
+        description: "Explore research, statistics and visualisations about the world."
+        url: "https://ourworldindata.org/"
+        icon: "chart-column"
+
+  # ----------------------------------------------------------
+  # TOOLS
+  # Grid layout with featured resources
+  # ----------------------------------------------------------
+  - id: tools
+    title: "Tools & Utilities"
+    description: "Handy applications and resources for making, building and organising."
+    layout: grid
+    enabled: true
+
+    items:
+      - type: link
+        title: "CodePen"
+        description: "Experiment with HTML, CSS and JavaScript directly in your browser."
+        url: "https://codepen.io/"
+        icon: "code-2"
+        pinned: true
+
+      - type: link
+        title: "Figma Community"
+        description: "Discover design resources, plugins and shared projects."
+        url: "https://www.figma.com/community/"
+        icon: "figma"
+
+      - type: link
+        title: "Google Fonts"
+        description: "Browse and use open-source typefaces."
+        url: "https://fonts.google.com/"
+        icon: "type"
+        pinned: true
+
+      - type: link
+        title: "Lucide Icons"
+        description: "A consistent open-source collection of interface icons."
+        url: "https://lucide.dev/icons/"
+        icon: "shapes"
+
+      - type: link
+        title: "GitHub"
+        description: "Explore open-source projects, code and collaborative tools."
+        url: "https://github.com/"
+        icon: "github"
+
+      - type: link
+        title: "Can I Use"
+        description: "Check browser support for modern web technologies."
+        url: "https://caniuse.com/"
+        icon: "globe"
+
+  # ----------------------------------------------------------
+  # REFERENCE
+  # List layout example
+  # ----------------------------------------------------------
+  - id: reference
+    title: "Knowledge & Reference"
+    description: "Reliable starting points for research, learning and problem-solving."
     layout: list
     enabled: true
 
     items:
       - type: link
-        title: "Moodle"
-        description: "Learning management and course materials."
-        url: "https://moodle.telt.unsw.edu.au/"
-        icon: "graduation-cap"
+        title: "Wikipedia"
+        description: "An open encyclopedia covering a wide range of subjects."
+        url: "https://www.wikipedia.org/"
+        icon: "library"
         pinned: true
 
       - type: link
-        title: "University resources"
-        description: "Institutional information and support services."
-        url: "https://www.unsw.edu.au/"
-        icon: "building-2"
-
-      - type: link
-        title: "Teaching documentation"
-        description: "Replace this example with your shared staff guide."
-        url: "https://example.org/"
+        title: "MDN Web Docs"
+        description: "Documentation and learning resources for web technologies."
+        url: "https://developer.mozilla.org/"
         icon: "book-open"
 
-      - type: text
-        heading: "A note for the teaching team"
-        content: >
-          This is an example text block. Use it for a short instruction,
-          contextual note or update without creating another page.
-          Replace this text in portal.yaml.
-
       - type: link
-        title: "Forms and procedures"
-        description: "Replace with a link to administrative resources."
-        url: "https://example.org/"
-        icon: "clipboard-list"
-
-  - id: playgrounds
-    title: "Playgrounds and utilities"
-    description: "Interactive projects and practical tools."
-    layout: grid
-
-    items:
-      - type: link
-        title: "Grade calculator"
-        description: "Manage assessment marks and explore distributions."
-        url: "https://example.org/"
-        icon: "chart-column"
-        pinned: true
-
-      - type: link
-        title: "Map playground"
-        description: "A spatial tool for mapping remembered and fictional places."
-        url: "https://example.org/"
-        icon: "map"
-        pinned: true
-
-      - type: link
-        title: "Resource library"
-        description: "A shared collection of examples and references."
-        url: "https://example.org/"
-        icon: "folder-open"
-
-      - type: link
-        title: "Additional tool"
-        description: "An example card ready to be replaced."
-        url: "https://example.org/"
-        icon: "wrench"
-        enabled: true
-
-  - id: guidance
-    title: "Guides and references"
-    description: "Useful supporting resources to keep close at hand."
-    layout: list
-
-    items:
-      - type: link
-        title: "Accessibility guidance"
-        description: "Guidance on making digital resources more inclusive."
+        title: "W3C Accessibility"
+        description: "Guidelines and resources for making the web accessible."
         url: "https://www.w3.org/WAI/"
         icon: "accessibility"
 
       - type: link
-        title: "Lucide icon catalogue"
-        description: "Browse the icon names available for portal links."
-        url: "https://lucide.dev/icons/"
-        icon: "shapes"
-
-      - type: link
-        title: "GitHub documentation"
-        description: "Repository management and publishing reference."
-        url: "https://docs.github.com/"
+        title: "Open Source Guides"
+        description: "Practical guidance on starting and contributing to open-source projects."
+        url: "https://opensource.guide/"
         icon: "git-branch"
 
+      - type: link
+        title: "The Public Domain Review"
+        description: "Curated stories and collections from the public domain."
+        url: "https://publicdomainreview.org/"
+        icon: "scroll-text"
+
+  # ----------------------------------------------------------
+  # ABOUT THIS EXAMPLE
+  # Demonstrates text content mixed with links.
+  # ----------------------------------------------------------
+  - id: about
+    title: "About This Collection"
+    description: "A few notes on using and personalising Purtl."
+    layout: list
+    enabled: true
+
+    items:
       - type: text
+        heading: "Make it your own"
         content: >
-          Sections can mix links and text, and their order is controlled
-          entirely by this YAML file. Change a section's layout to grid
-          or list to see the same resources presented differently.
+          This portal is an example of what you can create with
+          Purtl. Every section, resource, description and icon
+          is configured through a single YAML file. Change the
+          order of sections, switch between grid and list layouts,
+          or pin your favourite links for quick access.
+
+      - type: link
+        title: "Browse available icons"
+        description: "Find Lucide icon names to use in your own portal."
+        url: "https://lucide.dev/icons/"
+        icon: "palette"
+
+      - type: link
+        title: "Explore GitHub Pages"
+        description: "Learn how to publish a static portal on GitHub."
+        url: "https://docs.github.com/en/pages"
+        icon: "rocket"

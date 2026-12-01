@@ -8,6 +8,8 @@ Purtl normalises configuration in `assets/portal-core.js`. Optional values gener
 
 ```yaml
 portal:
+  header:
+    title: "My Portal"
   title: "Resources"
   description: "A short introduction."
   eyebrow: "Optional small label"
@@ -18,13 +20,16 @@ portal:
 
 | Key | Type | Default | Behaviour |
 | --- | --- | --- | --- |
-| `portal.title` | string | `Resource portal` | Large page title, browser tab title, and fallback identity when the title area is hidden. |
+| `portal.header.title` | string | `purtl` | Text displayed beside the header icon. Independent of the page title and visible even when the title area is hidden. |
+| `portal.title` | string | `Resource portal` | Large page title, used in the browser tab when the title area is visible. |
 | `portal.description` | string | empty | Supporting paragraph in the title area. |
 | `portal.eyebrow` | string | empty | Optional small label above the title; absent in default examples. |
 | `portal.caption` | string | empty | Optional text in the top bar; hidden at narrow widths. |
 | `portal.title_area.enabled` | boolean | `true` | Toggle large title/description area, independently of the footer. |
 
-`portal.title_area: false` is accepted as a short form; prefer the documented mapping so future settings can be added without restructuring your YAML. The top bar and browser document title remain regardless of this switch. **Search remains available** in a compact row when `title_area.enabled: false` and `settings.search: true`. When both are disabled, the entire intro/search row is omitted.
+The header name is plain text and can be changed to any short label; a longer name is truncated visually when necessary, with its full value available in the link tooltip and accessible name. The decorative dot is displayed only for the default Purtl name. The logo icon and optional “Made with purtl.” credit remain product identity elements.
+
+`portal.title_area: false` is accepted as a short form; prefer the documented mapping so future settings can be added without restructuring your YAML. The top bar and browser document title remain regardless of this switch. **Search stays in the global header** whenever `settings.search: true`, whether the title area is shown or hidden. Disabling the title area removes the entire introduction, so there is no search-only spacer.
 
 ## Footer
 
@@ -83,7 +88,7 @@ settings:
   search: true
 ```
 
-`quick_access.enabled` defaults to true, `quick_access.title` to `Quick access`, and `quick_access.eyebrow` to empty. Quick Access only appears when enabled and there are visible pinned links, and is hidden while searching. `settings.search` defaults to true; set false to remove the search field and its `/` keyboard shortcut.
+`quick_access.enabled` defaults to true, `quick_access.title` to `Quick access`, and `quick_access.eyebrow` to empty. Quick Access only appears when enabled and there are visible pinned links, and is hidden while searching. `settings.search` defaults to true; set false to remove the header search field and its `/` keyboard shortcut.
 
 ## Sections
 

@@ -134,11 +134,17 @@
     style.setProperty('--accent', config.theme.accent);
     style.setProperty('--primary-ink', config.theme.primaryInk);
     style.setProperty('--accent-ink', config.theme.accentInk);
-    document.title = `${config.portal.title} — Purtl`;
+    const headerTitle = config.portal.headerTitle;
+    const wordmark = byId('header-wordmark');
+    byId('header-title').textContent = headerTitle;
+    byId('header-dot').hidden = headerTitle.toLowerCase() !== 'purtl';
+    wordmark.setAttribute('aria-label', `${headerTitle} home`);
+    wordmark.title = headerTitle;
+    document.title = config.portal.titleAreaEnabled && config.portal.title !== headerTitle
+      ? `${config.portal.title} — ${headerTitle}` : headerTitle;
     const intro = byId('intro');
-    intro.className = config.portal.titleAreaEnabled ? 'intro' : 'intro intro--search-only';
     byId('intro-copy').hidden = !config.portal.titleAreaEnabled;
-    intro.hidden = !config.portal.titleAreaEnabled && !config.settings.search;
+    intro.hidden = !config.portal.titleAreaEnabled;
     byId('page-shell').className = 'page-shell'
       + (intro.hidden ? ' page-shell--no-intro' : '')
       + (!config.portal.footer.enabled ? ' page-shell--no-footer' : '');

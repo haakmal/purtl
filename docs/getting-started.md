@@ -24,6 +24,8 @@ Open `portal.yaml` in an editor. Give the portal a title, optional description a
 
 ```yaml
 portal:
+  header:
+    title: "My collection"
   title: "My collection"
   description: "A curated set of useful resources."
   title_area:
@@ -64,6 +66,7 @@ Restore with `mv portal.backup.yaml portal.yaml`. On Windows, copy the file usin
 
 - Change section `layout` to `grid` or `list`.
 - Mark links with `pinned: true` to include them in Quick Access.
+- Set `portal.header.title` to rename the header wordmark without changing the title panel.
 - Set `portal.title_area.enabled` and `portal.footer.enabled` independently.
 - Add `portal.footer.links` for discreet footer navigation.
 - Change `theme.primary` and `theme.accent` to other hexadecimal colours.

@@ -22,7 +22,7 @@ The bundled YAML parser supports the example configurations, not every YAML feat
 
 ## Title area is hidden but the search box is still visible
 
-This is intentional. `portal.title_area.enabled: false` hides only the title, description and optional label. The search control uses a compact presentation when `settings.search: true`. Set `settings.search: false` to hide it too.
+This is intentional. `portal.title_area.enabled: false` hides only the title, description and optional label. The search field is always in the global header when `settings.search: true`, independently of the title area. Set `settings.search: false` to hide it too.
 
 ## Footer is missing or has no links
 

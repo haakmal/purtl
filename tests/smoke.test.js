@@ -153,6 +153,20 @@ test('wide layout has no sidebar or generated section eyebrows', () => {
 });
 
 
+test('search occupies the global header, not the optional title area', () => {
+  const html = fromRoot('index.html');
+  const header = html.split('<header class="topbar">')[1].split('</header>')[0];
+  const titleArea = html.split('<div class="intro" id="intro">')[1].split('<div id="message"')[0];
+  const css = fromRoot('assets/styles.css');
+  assert.match(header, /id="search-wrap"/);
+  assert.match(header, /id="resource-search"/);
+  assert.doesNotMatch(titleArea, /resource-search|search-wrap/);
+  assert.match(css, /\.search-wrap\s*\{[^}]*flex:\s*1 1 760px;/);
+  const mobile = css.split('@media (max-width: 760px) {')[1].split('@media (max-width: 520px) {')[0];
+  assert.match(mobile, /\.search-wrap\s*\{[^}]*flex:\s*1 0 100%/);
+  assert.doesNotMatch(css, /intro--search-only/);
+});
+
 test('portal.yaml remains parseable independently of example fixture', () => {
   const parsed = yaml.parse(fromRoot('portal.yaml'));
   assert.ok(Array.isArray(parsed.sections));
@@ -243,8 +257,8 @@ test('DOM rendering keeps search when title area is hidden and hides footer sepa
 
   const studio = await render(fromRoot('examples/studio-resources.yaml'));
   assert.equal(studio['intro-copy'].hidden, true);
-  assert.equal(studio['intro'].hidden, false, 'Search-only row remains visible');
-  assert.match(studio['intro'].className, /intro--search-only/);
+  assert.equal(studio['intro'].hidden, true, 'No empty intro or search-only spacer');
+  assert.match(studio['page-shell'].className, /page-shell--no-intro/);
   assert.equal(studio['search-wrap'].hidden, false);
   assert.equal(studio['footer'].hidden, false);
   assert.equal(studio['footer-mark'].hidden, true);
@@ -264,6 +278,7 @@ test('DOM rendering keeps search when title area is hidden and hides footer sepa
 
   const noIntroOrSearch = await render(`portal:\n  title_area:\n    enabled: false\n  footer:\n    enabled: false\nsettings:\n  search: false\nsections:\n  - title: Sample\n    items:\n      - title: Link\n        url: https://example.org`);
   assert.equal(noIntroOrSearch['intro'].hidden, true);
+  assert.equal(noIntroOrSearch['search-wrap'].hidden, true);
   assert.equal(noIntroOrSearch['footer'].hidden, true);
   assert.match(noIntroOrSearch['page-shell'].className, /page-shell--no-intro/);
 });
@@ -275,4 +290,60 @@ test('public documentation links in README resolve to actual files', () => {
   }
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'configuration.md')));
   assert.match(fromRoot('docs/configuration.md'), /footer\.links/);
+});
+
+test('header label defaults to purtl and can be configured independently of the title area', () => {
+  const fallback = core.normaliseConfig({ sections: [] });
+  assert.equal(fallback.portal.headerTitle, 'purtl');
+  assert.equal(core.normaliseConfig({ portal: { header: { title: '' } }, sections: [] }).portal.headerTitle, 'purtl');
+  const custom = core.normaliseConfig({ portal: {
+    title: 'Curated links', header: { title: 'My Library' }, title_area: { enabled: false }
+  }, sections: [] });
+  assert.equal(custom.portal.headerTitle, 'My Library');
+  assert.equal(custom.portal.title, 'Curated links');
+  assert.equal(custom.portal.titleAreaEnabled, false);
+});
+
+test('header wordmark uses YAML name and accessible label without taking search out of header', async () => {
+  const vm = require('node:vm');
+  class Element {
+    constructor(tag = 'div') {
+      this.tagName = tag.toUpperCase(); this.children = []; this.dataset = {}; this.attributes = {};
+      this.listeners = {}; this.textContent = ''; this.className = ''; this.hidden = false;
+    }
+    append(...items) { this.children.push(...items); }
+    replaceChildren(...items) { this.children = items; }
+    setAttribute(key, val) { this.attributes[key] = val; }
+    addEventListener(key, fn) { this.listeners[key] = fn; }
+    focus() {}
+  }
+  async function render(yml) {
+    const ids = [...fromRoot('index.html').matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
+    const document = {
+      title: '', documentElement: { style: { setProperty() {} } },
+      getElementById: id => { assert.ok(elements[id], `Missing DOM ID ${id}`); return elements[id]; },
+      createElement: tag => new Element(tag), addEventListener() {}, activeElement: null
+    };
+    vm.runInNewContext(fromRoot('assets/portal.js'), {
+      window: { PurtlCore: core, PurtlYamlLite: yaml, location: { href: 'http://localhost:8000/', protocol: 'http:' } },
+      document, console, fetch: async () => ({ ok: true, text: async () => yml })
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    return { elements, document };
+  }
+
+  const custom = await render('portal:\n  header:\n    title: "Research Index"\n  title: "Resources"\n  title_area:\n    enabled: false\nsections:\n  - title: Links\n    items:\n      - title: Example\n        url: https://example.org');
+  assert.equal(custom.elements['header-title'].textContent, 'Research Index');
+  assert.equal(custom.elements['header-wordmark'].attributes['aria-label'], 'Research Index home');
+  assert.equal(custom.elements['header-wordmark'].title, 'Research Index');
+  assert.equal(custom.elements['header-dot'].hidden, true);
+  assert.equal(custom.elements['intro'].hidden, true);
+  assert.equal(custom.elements['search-wrap'].hidden, false);
+  assert.equal(custom.document.title, 'Research Index');
+
+  const original = await render('sections:\n  - title: Links\n    items:\n      - title: Example\n        url: https://example.org');
+  assert.equal(original.elements['header-title'].textContent, 'purtl');
+  assert.equal(original.elements['header-dot'].hidden, false);
+  assert.equal(original.elements['header-wordmark'].attributes['aria-label'], 'purtl home');
 });
