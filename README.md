@@ -10,8 +10,9 @@ Purtl is a single-page static web portal. Use it to organise teaching links, dig
 - Each section independently chooses `layout: list` or `layout: grid`.
 - `pinned: true` also displays an existing resource in Quick Access; there is no second copy to maintain in YAML.
 - Optional plaintext note blocks (`type: text`) can appear anywhere among links. In grid sections, notes span the full width.
-- Fast client-side search (`/` to focus; `Esc` to clear), navigation to sections and responsive layouts.
+- Fast client-side search (`/` to focus; `Esc` to clear), full-width responsive sections, and no navigation sidebar.
 - Icons use [Lucide](https://lucide.dev/icons/); set icon names in YAML.
+- Theme colours are configured in YAML, without modifying CSS. The default aesthetic is a soft, indigo/teal palette with rounded cards.
 - No database, account, tracking, build step, or deployment framework is required.
 
 ## Run locally
@@ -35,14 +36,18 @@ All content is defined in **`portal.yaml`**. Change the example information and 
 portal:
   title: "My resources"
   description: "A short introduction."
-  eyebrow: "OPTIONAL EYEBROW"
-  caption: "OPTIONAL HEADER LABEL"
+  # eyebrow: "Optional label above page title"
+  # caption: "Optional header label"
   footer: "Optional footer text."
+
+theme:
+  primary: "#4f46e5" # indigo
+  accent: "#0f766e"  # teal
 
 quick_access:
   enabled: true
   title: "Start here"
-  eyebrow: "OPTIONAL LABEL"
+  # eyebrow: "Optional label above quick-access heading"
 
 settings:
   search: true
@@ -74,6 +79,7 @@ sections:
 | `portal.title` | Main page heading; defaults to “Resource portal”. |
 | `portal.eyebrow`, `description`, `caption`, `footer` | Optional text in corresponding positions. |
 | `portal.period` | Optional metadata indicator, described below. |
+| `theme.primary`, `theme.accent` | Optional colours for the site identity and secondary highlights. Hex values such as `#4f46e5`; defaults are indigo and teal. |
 | `quick_access.enabled` | Hide/show automatically collected pinned links. Defaults to true. |
 | `quick_access.title`, `eyebrow` | Heading and optional small label for the pinned area. |
 | `settings.search` | Enable or disable search. Defaults to true. |
@@ -89,6 +95,22 @@ sections:
 | Link `new_tab` | Override link-opening behaviour. Absolute external HTTP(S) links open a new tab by default; relative links do not. |
 | Link `tags` | Optional array of extra keywords to include in search; not displayed. |
 | Text `heading`, `content` | Optional heading and plain text. Use `>` or `|` for longer text. |
+
+### Appearance and layout
+
+The interface uses all available viewport width (with responsive side padding), and there is **no table-of-contents sidebar**. At large viewport widths, list sections flow into two or three columns of compact resource rows. Grid sections expand to fit their available space. The first layout is intended for a practical resource directory, not a metrics dashboard.
+
+Two YAML colours control the visual identity:
+
+```yaml
+theme:
+  primary: "#4f46e5"  # Indigo: logo, search focus, grid/list icons, softly tinted header
+  accent: "#0f766e"   # Teal: period chip, pinned-resource icons, text notes
+```
+
+Both values must be quoted 3- or 6-digit hexadecimal codes. Invalid colours fall back to defaults and generate a warning. If a chosen colour is too light to use for text, Purtl automatically calculates a darker, legible text variant while preserving the original value for background tints. The layout, radii, typography, and neutral colours remain in `assets/styles.css`; only the two brand colours are controlled by YAML. Purtl uses Tailwind-inspired colour and spacing principles, but **does not require Tailwind CSS or a build step**.
+
+The optional `portal.eyebrow`, `portal.caption` and `quick_access.eyebrow` fields remain available, but are omitted from the example configuration. Sections no longer render numbered eyebrow labels or redundant resource counters.
 
 ### Academic period indicator
 
@@ -179,8 +201,8 @@ node --test tests/smoke.test.js
 
 ## Example configuration
 
-`examples/studio-resources.yaml` shows an entirely different portal. To preview it, temporarily replace the root `portal.yaml` with a copy of that file (back up your original first).
+`examples/studio-resources.yaml` shows an entirely different portal. `examples/teaching-resources.yaml` holds the tested teaching sample independently of the user-editable `portal.yaml`. To preview it, temporarily replace the root `portal.yaml` with a copy of that file (back up your original first).
 
 ## Scope of the prototype
 
-This is the first functional increment. It does **not** include user authentication, visual YAML editing, nested groups, content syncing, calendars, or live integrations. Select an open-source licence before publishing a public repository; no project licence has been chosen in this prototype.
+This is the second functional increment (0.2.0), building on the YAML-driven first prototype. The 0.2.0 overlay patch intentionally does not include `portal.yaml` so an existing customised portal remains intact. It does **not** include user authentication, visual YAML editing, nested groups, content syncing, calendars, or live integrations. Select an open-source licence before publishing a public repository; no project licence has been chosen in this prototype.

@@ -6,7 +6,7 @@ const yaml = require('../assets/yaml-lite.js');
 const core = require('../assets/portal-core.js');
 const fromRoot = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
-for (const file of ['portal.yaml', 'examples/studio-resources.yaml']) {
+for (const file of ['examples/teaching-resources.yaml', 'examples/studio-resources.yaml']) {
   test(`fallback YAML parser loads ${file}`, () => {
     const parsed = yaml.parse(fromRoot(file));
     assert.ok(Array.isArray(parsed.sections));
@@ -18,8 +18,8 @@ for (const file of ['portal.yaml', 'examples/studio-resources.yaml']) {
   });
 }
 
-test('list, grid, text and pinning coexist without duplicated entries', () => {
-  const config = core.normaliseConfig(yaml.parse(fromRoot('portal.yaml')), 'https://example.org/purtl/');
+test('sample: list, grid, text and pinning coexist without duplicated entries', () => {
+  const config = core.normaliseConfig(yaml.parse(fromRoot('examples/teaching-resources.yaml')), 'https://example.org/purtl/');
   assert.equal(config.sections[0].layout, 'list');
   assert.equal(config.sections[1].layout, 'grid');
   assert.equal(config.pinned.length, 3);
@@ -29,7 +29,7 @@ test('list, grid, text and pinning coexist without duplicated entries', () => {
 });
 
 test('filters return matches, section-title matches and no duplicates', () => {
-  const config = core.normaliseConfig(yaml.parse(fromRoot('portal.yaml')));
+  const config = core.normaliseConfig(yaml.parse(fromRoot('examples/teaching-resources.yaml')));
   const map = core.filterSections(config.sections, 'map playground');
   assert.equal(map.length, 1);
   assert.equal(map[0].items.filter(item => item.type === 'link').length, 1);
@@ -83,7 +83,7 @@ test('YAML parsing supports comments, double and single quoted strings, folded t
   assert.equal(config.sections[0].items[1].url, 'https://example.org/a#fragment');
 });
 
-test('browser script renders the portal and filters through its search control', async () => {
+test('browser script renders the example portal and filters through its search control', async () => {
   const vm = require('node:vm');
   class Element {
     constructor(tag = 'div') {
@@ -98,8 +98,10 @@ test('browser script renders the portal and filters through its search control',
   }
   const ids = [...fromRoot('index.html').matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
+  const colours = {};
   const document = {
     title: '',
+    documentElement: { style: { setProperty: (key, value) => { colours[key] = value; } } },
     getElementById: id => { assert.ok(elements[id], `Missing DOM ID ${id}`); return elements[id]; },
     createElement: tag => new Element(tag),
     addEventListener: () => {},
@@ -108,11 +110,13 @@ test('browser script renders the portal and filters through its search control',
   const browser = {
     window: { PurtlCore: core, PurtlYamlLite: yaml, location: { href: 'http://localhost:8000/', protocol: 'http:' } },
     document, console,
-    fetch: async () => ({ ok:true, text:async() => fromRoot('portal.yaml') })
+    fetch: async () => ({ ok:true, text:async() => fromRoot('examples/teaching-resources.yaml') })
   };
   vm.runInNewContext(fromRoot('assets/portal.js'), browser);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(elements['portal-title'].textContent, 'Teaching resources');
+  assert.equal(colours['--primary'], '#4f46e5');
+  assert.equal(colours['--accent'], '#0f766e');
   assert.equal(elements['workspace'].hidden, false);
   assert.equal(elements['quick-access'].hidden, false);
   assert.equal(elements['pinned-items'].children.length, 3);
@@ -121,4 +125,36 @@ test('browser script renders the portal and filters through its search control',
   assert.equal(elements['quick-access'].hidden, true);
   assert.equal(elements['sections'].children.length, 1);
   assert.equal(elements['sections'].children[0].id, 'playgrounds');
+});
+
+
+test('theme colours have safe defaults, accept valid hex, and reject CSS injections', () => {
+  const blank = core.normaliseConfig({ sections: [] });
+  assert.equal(blank.theme.primary, '#4f46e5');
+  assert.equal(blank.theme.accent, '#0f766e');
+  const custom = core.normaliseConfig({ theme: { primary: '#7af', accent: '#F0E' }, sections: [] });
+  assert.equal(custom.theme.primary, '#77aaff');
+  assert.equal(custom.theme.accent, '#ff00ee');
+  assert.ok(/^#[0-9a-f]{6}$/.test(custom.theme.primaryInk));
+  assert.ok(/^#[0-9a-f]{6}$/.test(custom.theme.accentInk));
+  assert.notEqual(custom.theme.primary, custom.theme.primaryInk, 'Pale primary uses legible icon/text ink');
+  const injection = core.normaliseConfig({ theme: { primary: 'red; background: url(bad)', accent: 'var(--unsafe)' }, sections: [] });
+  assert.equal(injection.theme.primary, '#4f46e5');
+  assert.equal(injection.theme.accent, '#0f766e');
+  assert.equal(injection.warnings.length, 2);
+});
+
+test('wide layout has no sidebar or generated section eyebrows', () => {
+  const html = fromRoot('index.html');
+  const renderer = fromRoot('assets/portal.js');
+  assert.doesNotMatch(html, /<aside\b|contents-nav|contents-meta/i);
+  assert.doesNotMatch(renderer, /SECTION \$\{|section-detail|renderNavigation/);
+  assert.match(fromRoot('assets/styles.css'), /\.section-layout-list\s*\{\s*display: grid;/);
+});
+
+
+test('portal.yaml remains parseable independently of example fixture', () => {
+  const parsed = yaml.parse(fromRoot('portal.yaml'));
+  assert.ok(Array.isArray(parsed.sections));
+  assert.ok(core.normaliseConfig(parsed).theme.primary);
 });

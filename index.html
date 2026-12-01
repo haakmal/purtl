@@ -32,37 +32,28 @@
   <div class="page-shell">
     <div class="intro">
       <div class="intro-copy">
-        <div class="overline" id="portal-eyebrow" hidden></div>
+        <div class="portal-label" id="portal-eyebrow" hidden></div>
         <h1 id="portal-title">Loading portal…</h1>
         <p id="portal-description" class="portal-description"></p>
       </div>
       <div class="search-wrap" id="search-wrap" hidden>
         <label class="sr-only" for="resource-search">Search resources</label>
         <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
-        <input id="resource-search" type="search" placeholder="Search resources" autocomplete="off" spellcheck="false">
+        <input id="resource-search" type="search" placeholder="Find a resource…" autocomplete="off" spellcheck="false">
         <span class="search-key" id="search-key" aria-hidden="true">/</span>
       </div>
     </div>
 
     <div id="message" class="message" role="alert" hidden></div>
 
-    <div class="workspace" id="workspace" hidden>
-      <aside class="contents" aria-label="Portal navigation">
-        <div class="contents-sticky">
-          <div class="contents-label">CONTENTS</div>
-          <nav class="contents-nav" id="contents-nav" aria-label="Sections"></nav>
-          <div class="contents-meta" id="contents-meta"></div>
-        </div>
-      </aside>
-
-      <main class="main-content" id="main">
+    <main class="main-content" id="main">
+      <div id="workspace" hidden>
         <section class="pinned-section" id="quick-access" hidden aria-labelledby="quick-access-title">
-          <div class="section-heading pinned-heading">
+          <div class="section-heading">
             <div class="section-heading-copy">
               <div class="section-kicker" id="quick-access-eyebrow" hidden></div>
               <h2 id="quick-access-title"></h2>
             </div>
-            <div class="section-detail" id="pinned-count"></div>
           </div>
           <div id="pinned-items" class="quick-grid"></div>
         </section>
@@ -73,8 +64,8 @@
           <p>Try another keyword or clear your search.</p>
           <button id="clear-search" type="button">Clear search <span aria-hidden="true">↗</span></button>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
     <footer class="footer">
       <span id="footer-copy"></span>
       <span class="footer-mark">Made with <strong>purtl.</strong></span>

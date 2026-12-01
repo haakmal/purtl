@@ -72,40 +72,21 @@
     addText(container, 'p', '', item.content);
     return container;
   }
-  function renderSection(section, number) {
+  function renderSection(section) {
     const root = node('section', 'portal-section');
     root.id = section.id;
     root.setAttribute('aria-labelledby', `${section.id}-title`);
     const heading = node('div', 'section-heading');
     const copy = node('div', 'section-heading-copy');
-    addText(copy, 'div', 'section-kicker', `SECTION ${String(number).padStart(2, '0')}`);
     const title = addText(copy, 'h2', '', section.title);
     title.id = `${section.id}-title`;
     addText(copy, 'p', 'section-description', section.description);
     heading.append(copy);
-    const count = section.items.filter(item => item.type === 'link').length;
-    addText(heading, 'div', 'section-detail', `${count} ${count === 1 ? 'RESOURCE' : 'RESOURCES'}`);
     root.append(heading);
     const content = node('div', `section-layout-${section.layout}`);
     for (const item of section.items) content.append(item.type === 'text' ? renderTextItem(item) : renderLinkItem(item, section.layout));
     root.append(content);
     return root;
-  }
-  function renderNavigation(sections, pinnedVisible) {
-    const nav = byId('contents-nav');
-    nav.replaceChildren();
-    if (pinnedVisible) {
-      const pinnedLink = node('a', '', state.config.quick.title);
-      pinnedLink.href = '#quick-access';
-      nav.append(pinnedLink);
-    }
-    for (const section of sections) {
-      const link = node('a');
-      link.href = `#${section.id}`;
-      link.append(node('span', '', section.title));
-      link.append(node('span', 'nav-count', section.items.filter(i => i.type === 'link').length));
-      nav.append(link);
-    }
   }
   function renderResults() {
     const config = state.config;
@@ -119,15 +100,11 @@
       byId('quick-access-title').textContent = config.quick.title;
       byId('quick-access-eyebrow').textContent = config.quick.eyebrow;
       byId('quick-access-eyebrow').hidden = !config.quick.eyebrow;
-      byId('pinned-count').textContent = `${config.pinned.length} PINNED`;
       const container = byId('pinned-items');
       container.replaceChildren(...config.pinned.map(renderQuickItem));
     }
     const container = byId('sections');
-    container.replaceChildren(...visible.map((section, index) => renderSection(section, index + 1)));
-    renderNavigation(visible, quickVisible);
-    const count = core.linkCount(visible);
-    byId('contents-meta').textContent = `${count} ${count === 1 ? 'RESOURCE' : 'RESOURCES'}${searching ? ' FOUND' : ' IN THIS PORTAL'}`;
+    container.replaceChildren(...visible.map(renderSection));
     byId('empty-state').hidden = visible.length > 0;
     refreshIcons();
   }
@@ -143,6 +120,11 @@
   }
   function init(config) {
     state.config = config;
+    const style = document.documentElement.style;
+    style.setProperty('--primary', config.theme.primary);
+    style.setProperty('--accent', config.theme.accent);
+    style.setProperty('--primary-ink', config.theme.primaryInk);
+    style.setProperty('--accent-ink', config.theme.accentInk);
     document.title = `${config.portal.title} — Purtl`;
     byId('portal-title').textContent = config.portal.title;
     byId('portal-description').textContent = config.portal.description;

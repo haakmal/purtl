@@ -1,9 +1,12 @@
 # Optional second example: copy this to portal.yaml to try a different use case.
 portal:
   title: "Studio index"
-  eyebrow: "TOOLS AND REFERENCES"
   description: "A quick-reference library for creative practice."
   footer: "Curated for the studio."
+
+theme:
+  primary: "#0369a1"
+  accent: "#c026d3"
 
 quick_access:
   enabled: true

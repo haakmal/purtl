@@ -20,6 +20,40 @@
     } catch { return null; }
   }
 
+  // Theme accepts only hexadecimal colours, preventing arbitrary CSS injection.
+  function hexColour(value) {
+    const raw = asString(value);
+    if (!/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(raw)) return null;
+    const digits = raw.slice(1).toLowerCase();
+    return '#' + (digits.length === 3 ? [...digits].map(ch => ch + ch).join('') : digits);
+  }
+  function accessibleInk(colour) {
+    let channels = [1, 3, 5].map(index => parseInt(colour.slice(index, index + 2), 16));
+    function contrast(values) {
+      const luminance = values.map(n => {
+        const v = n / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      }).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
+      return 1.05 / (luminance + 0.05);
+    }
+    // A light custom swatch can still be used for tints, while its text stays legible.
+    while (contrast(channels) < 4.5) channels = channels.map(value => Math.floor(value * 0.85));
+    return '#' + channels.map(value => value.toString(16).padStart(2, '0')).join('');
+  }
+  function normaliseTheme(raw, warnings = []) {
+    const theme = isObject(raw) ? raw : {};
+    function colour(field, fallback) {
+      if (theme[field] === undefined) return fallback;
+      const valid = hexColour(theme[field]);
+      if (valid) return valid;
+      warnings.push(`Theme '${field}' must be a 3- or 6-digit hex colour; using default.`);
+      return fallback;
+    }
+    const primary = colour('primary', '#4f46e5');
+    const accent = colour('accent', '#0f766e');
+    return { primary, accent, primaryInk: accessibleInk(primary), accentInk: accessibleInk(accent) };
+  }
+
   function normaliseConfig(raw, baseUrl) {
     if (!isObject(raw)) throw new Error('portal.yaml must contain a YAML mapping at the top level.');
     const portal = isObject(raw.portal) ? raw.portal : {};
@@ -28,6 +62,7 @@
     if (!Array.isArray(raw.sections)) throw new Error('portal.yaml must contain a sections: list.');
     const warnings = [];
     const used = new Set(['quick-access', 'main', 'sections', 'workspace']);
+    const theme = normaliseTheme(raw.theme, warnings);
     const sections = [];
 
     raw.sections.forEach((section, sIndex) => {
@@ -73,7 +108,7 @@
       },
       quick: { enabled: isEnabled(quick.enabled), title: asString(quick.title) || 'Quick access', eyebrow: asString(quick.eyebrow) },
       settings: { search: isEnabled(settings.search) },
-      sections, pinned, warnings
+      theme, sections, pinned, warnings
     };
   }
 
@@ -110,5 +145,5 @@
   }
 
   function linkCount(sections) { return sections.reduce((sum, section) => sum + section.items.filter(item => item.type === 'link').length, 0); }
-  return { normaliseConfig, periodLabel, filterSections, linkCount, safeUrl };
+  return { normaliseConfig, normaliseTheme, periodLabel, filterSections, linkCount, safeUrl };
 });

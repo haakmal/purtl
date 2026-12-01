@@ -1,0 +1,129 @@
+# PURTL / example teaching resources portal
+# Edit this file to customise the portal. See README.md for all supported fields.
+portal:
+  title: "Teaching resources"
+  description: "Tools, references and essential links for the teaching team, all in one place."
+  footer: "A curated collection of resources."
+
+  period:
+    enabled: true
+    mode: manual       # manual or automatic
+    system: terms      # terms, semesters or custom
+    year: 2027         # a year or auto
+    current: 1         # term or semester number in manual mode
+
+# Optional appearance settings (hex colour codes).
+# Defaults: indigo / teal. Both colours can be changed independently.
+theme:
+  primary: "#4f46e5"
+  accent: "#0f766e"
+
+quick_access:
+  enabled: true
+  title: "Quick access"
+
+settings:
+  search: true
+
+sections:
+  - id: teaching
+    title: "Teaching and administration"
+    description: "Essential systems and common reference material."
+    layout: list
+    enabled: true
+
+    items:
+      - type: link
+        title: "Moodle"
+        description: "Learning management and course materials."
+        url: "https://moodle.telt.unsw.edu.au/"
+        icon: "graduation-cap"
+        pinned: true
+
+      - type: link
+        title: "University resources"
+        description: "Institutional information and support services."
+        url: "https://www.unsw.edu.au/"
+        icon: "building-2"
+
+      - type: link
+        title: "Teaching documentation"
+        description: "Replace this example with your shared staff guide."
+        url: "https://example.org/"
+        icon: "book-open"
+
+      - type: text
+        heading: "A note for the teaching team"
+        content: >
+          This is an example text block. Use it for a short instruction,
+          contextual note or update without creating another page.
+          Replace this text in portal.yaml.
+
+      - type: link
+        title: "Forms and procedures"
+        description: "Replace with a link to administrative resources."
+        url: "https://example.org/"
+        icon: "clipboard-list"
+
+  - id: playgrounds
+    title: "Playgrounds and utilities"
+    description: "Interactive projects and practical tools."
+    layout: grid
+
+    items:
+      - type: link
+        title: "Grade calculator"
+        description: "Manage assessment marks and explore distributions."
+        url: "https://example.org/"
+        icon: "chart-column"
+        pinned: true
+
+      - type: link
+        title: "Map playground"
+        description: "A spatial tool for mapping remembered and fictional places."
+        url: "https://example.org/"
+        icon: "map"
+        pinned: true
+
+      - type: link
+        title: "Resource library"
+        description: "A shared collection of examples and references."
+        url: "https://example.org/"
+        icon: "folder-open"
+
+      - type: link
+        title: "Additional tool"
+        description: "An example card ready to be replaced."
+        url: "https://example.org/"
+        icon: "wrench"
+        enabled: true
+
+  - id: guidance
+    title: "Guides and references"
+    description: "Useful supporting resources to keep close at hand."
+    layout: list
+
+    items:
+      - type: link
+        title: "Accessibility guidance"
+        description: "Guidance on making digital resources more inclusive."
+        url: "https://www.w3.org/WAI/"
+        icon: "accessibility"
+
+      - type: link
+        title: "Lucide icon catalogue"
+        description: "Browse the icon names available for portal links."
+        url: "https://lucide.dev/icons/"
+        icon: "shapes"
+
+      - type: link
+        title: "GitHub documentation"
+        description: "Repository management and publishing reference."
+        url: "https://docs.github.com/"
+        icon: "git-branch"
+
+      - type: text
+        content: >
+          Sections can mix links and text, and their order is controlled
+          entirely by this YAML file. Change a section's layout to grid
+          or list to see the same resources presented differently.
