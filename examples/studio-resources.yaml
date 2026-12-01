@@ -2,7 +2,18 @@
 portal:
   title: "Studio index"
   description: "A quick-reference library for creative practice."
-  footer: "Curated for the studio."
+  title_area:
+    enabled: false
+  footer:
+    enabled: true
+    text: "Curated for the studio."
+    show_credit: false
+    links:
+      - title: "MDN Web Docs"
+        url: "https://developer.mozilla.org/"
+      - title: "Contact"
+        url: "mailto:studio@example.org"
+        new_tab: false
 
 theme:
   primary: "#0369a1"

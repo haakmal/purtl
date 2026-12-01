@@ -64,6 +64,25 @@
     const used = new Set(['quick-access', 'main', 'sections', 'workspace']);
     const theme = normaliseTheme(raw.theme, warnings);
     const sections = [];
+    const titleArea = isObject(portal.title_area) ? portal.title_area : {};
+    // The old footer text form remains valid for existing installations.
+    const footerSource = isObject(portal.footer) ? portal.footer : { text: portal.footer };
+    const footerLinks = [];
+    if (Array.isArray(footerSource.links)) {
+      footerSource.links.forEach((item, index) => {
+        if (!isObject(item) || !isEnabled(item.enabled)) return;
+        const title = asString(item.title);
+        const link = safeUrl(item.url, baseUrl);
+        if (!title || !link) {
+          warnings.push(`Footer link ${index + 1}: missing title or safe URL; link skipped.`);
+          return;
+        }
+        footerLinks.push({
+          title, url: link.href, external: link.external,
+          newTab: typeof item.new_tab === 'boolean' ? item.new_tab : link.external
+        });
+      });
+    }
 
     raw.sections.forEach((section, sIndex) => {
       if (!isObject(section) || !isEnabled(section.enabled)) return;
@@ -103,7 +122,13 @@
         description: asString(portal.description),
         eyebrow: asString(portal.eyebrow),
         caption: asString(portal.caption),
-        footer: asString(portal.footer),
+        titleAreaEnabled: typeof portal.title_area === 'boolean' ? portal.title_area : isEnabled(titleArea.enabled),
+        footer: {
+          enabled: typeof portal.footer === 'boolean' ? portal.footer : isEnabled(footerSource.enabled),
+          text: asString(footerSource.text),
+          links: footerLinks,
+          showCredit: isEnabled(footerSource.show_credit)
+        },
         period: isObject(portal.period) ? portal.period : null
       },
       quick: { enabled: isEnabled(quick.enabled), title: asString(quick.title) || 'Quick access', eyebrow: asString(quick.eyebrow) },

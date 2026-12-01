@@ -39,6 +39,15 @@
     el.setAttribute('aria-label', item.title + (item.newTab ? ' (opens in a new tab)' : ''));
     return el;
   }
+  function renderFooterLinks(links) {
+    const nav = byId('footer-links');
+    nav.hidden = !links.length;
+    nav.replaceChildren(...links.map(item => {
+      const anchor = resourceAnchor(item, 'footer-link');
+      anchor.append(node('span', '', item.title), icon('arrow-up-right', 'footer-arrow'));
+      return anchor;
+    }));
+  }
   function renderQuickItem(item) {
     const anchor = resourceAnchor(item, 'quick-link');
     const top = node('div', 'quick-link-top');
@@ -126,6 +135,13 @@
     style.setProperty('--primary-ink', config.theme.primaryInk);
     style.setProperty('--accent-ink', config.theme.accentInk);
     document.title = `${config.portal.title} — Purtl`;
+    const intro = byId('intro');
+    intro.className = config.portal.titleAreaEnabled ? 'intro' : 'intro intro--search-only';
+    byId('intro-copy').hidden = !config.portal.titleAreaEnabled;
+    intro.hidden = !config.portal.titleAreaEnabled && !config.settings.search;
+    byId('page-shell').className = 'page-shell'
+      + (intro.hidden ? ' page-shell--no-intro' : '')
+      + (!config.portal.footer.enabled ? ' page-shell--no-footer' : '');
     byId('portal-title').textContent = config.portal.title;
     byId('portal-description').textContent = config.portal.description;
     byId('portal-eyebrow').textContent = config.portal.eyebrow;
@@ -135,8 +151,11 @@
     const period = core.periodLabel(config.portal.period);
     byId('period-badge').textContent = period;
     byId('period-badge').hidden = !period;
-    byId('footer-copy').textContent = config.portal.footer;
-    byId('footer-copy').hidden = !config.portal.footer;
+    byId('footer').hidden = !config.portal.footer.enabled || !(config.portal.footer.text || config.portal.footer.links.length || config.portal.footer.showCredit);
+    byId('footer-copy').textContent = config.portal.footer.text;
+    byId('footer-copy').hidden = !config.portal.footer.text;
+    byId('footer-mark').hidden = !config.portal.footer.showCredit;
+    renderFooterLinks(config.portal.footer.links);
     byId('search-wrap').hidden = !config.settings.search;
     byId('workspace').hidden = false;
     renderResults();

@@ -2,26 +2,36 @@
 # Edit this file to customise the portal. See README.md for all supported fields.
 portal:
   title: "Teaching resources"
-  eyebrow: "A CURATED RESOURCE PORTAL"
   description: "Tools, references and essential links for the teaching team, all in one place."
-  caption: "STAFF RESOURCES"
-  footer: "A curated collection of resources."
+  title_area:
+    enabled: false # set false to hide the title and description
+
+  footer:
+    enabled: true # independent of the title area
+    text: "A curated collection of resources."
+    show_credit: true
+    links:
+      - title: "University website"
+        url: "https://www.unsw.edu.au/"
+      - title: "Accessibility"
+        url: "https://www.w3.org/WAI/"
 
   period:
     enabled: true
     mode: manual # manual or automatic
     system: terms # terms, semesters or custom
-    year: 2026 # a year or auto
-    current: 3 # term or semester number in manual mode
+    year: 2027 # a year or auto
+    current: 1 # term or semester number in manual mode
 
+# Optional appearance settings (hex colour codes).
+# Defaults: indigo / teal. Both colours can be changed independently.
 theme:
-  primary: "#0f766e"
-  accent: "#facc15"
+  primary: "#4f46e5"
+  accent: "#0f766e"
 
 quick_access:
   enabled: true
   title: "Quick access"
-  eyebrow: "START HERE"
 
 settings:
   search: true

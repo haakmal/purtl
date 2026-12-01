@@ -29,9 +29,9 @@
     </div>
   </header>
 
-  <div class="page-shell">
-    <div class="intro">
-      <div class="intro-copy">
+  <div class="page-shell" id="page-shell">
+    <div class="intro" id="intro">
+      <div class="intro-copy" id="intro-copy">
         <div class="portal-label" id="portal-eyebrow" hidden></div>
         <h1 id="portal-title">Loading portal…</h1>
         <p id="portal-description" class="portal-description"></p>
@@ -66,9 +66,12 @@
         </div>
       </div>
     </main>
-    <footer class="footer">
-      <span id="footer-copy"></span>
-      <span class="footer-mark">Made with <strong>purtl.</strong></span>
+    <footer class="footer" id="footer" hidden>
+      <div class="footer-content">
+        <span id="footer-copy"></span>
+        <nav class="footer-links" id="footer-links" aria-label="Footer links" hidden></nav>
+      </div>
+      <span class="footer-mark" id="footer-mark">Made with <strong>purtl.</strong></span>
     </footer>
   </div>
 </body>

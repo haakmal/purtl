@@ -158,3 +158,121 @@ test('portal.yaml remains parseable independently of example fixture', () => {
   assert.ok(Array.isArray(parsed.sections));
   assert.ok(core.normaliseConfig(parsed).theme.primary);
 });
+
+test('title area and footer have independent YAML defaults and switches', () => {
+  const basic = core.normaliseConfig({ sections: [] });
+  assert.equal(basic.portal.titleAreaEnabled, true);
+  assert.equal(basic.portal.footer.enabled, true);
+  assert.equal(basic.portal.footer.showCredit, true);
+  assert.equal(basic.portal.footer.text, '');
+  assert.deepEqual(basic.portal.footer.links, []);
+
+  const hiddenTitle = core.normaliseConfig({ portal: {
+    title_area: { enabled: false },
+    footer: { enabled: true, text: 'Hello', show_credit: false }
+  }, sections: [] });
+  assert.equal(hiddenTitle.portal.titleAreaEnabled, false);
+  assert.equal(hiddenTitle.portal.footer.enabled, true);
+  assert.equal(hiddenTitle.portal.footer.text, 'Hello');
+  assert.equal(hiddenTitle.portal.footer.showCredit, false);
+
+  const hiddenFooter = core.normaliseConfig({ portal: {
+    title_area: { enabled: true }, footer: { enabled: false }
+  }, sections: [] });
+  assert.equal(hiddenFooter.portal.titleAreaEnabled, true);
+  assert.equal(hiddenFooter.portal.footer.enabled, false);
+  assert.equal(core.normaliseConfig({ portal: { title_area: false, footer: false }, sections: [] }).portal.footer.enabled, false);
+});
+
+test('legacy footer text continues to render as enabled footer copy', () => {
+  const config = core.normaliseConfig({ portal: { footer: 'Old footer text' }, sections: [] });
+  assert.equal(config.portal.footer.enabled, true);
+  assert.equal(config.portal.footer.text, 'Old footer text');
+  assert.equal(config.portal.footer.links.length, 0);
+});
+
+test('footer links validate safe URLs, disabled entries, and tab behaviour', () => {
+  const config = core.normaliseConfig({ portal: { footer: { links: [
+    { title: 'External', url: 'https://example.org/' },
+    { title: 'Relative', url: './docs/' },
+    { title: 'Mail', url: 'mailto:a@example.org' },
+    { title: 'Same tab', url: 'https://example.org/help', new_tab: false },
+    { title: 'Hidden', url: 'https://example.org', enabled: false },
+    { title: 'Dangerous', url: 'javascript:alert(1)' },
+    { title: 'Missing URL' }
+  ] } }, sections: [] }, 'https://example.org/purtl/');
+  assert.equal(config.portal.footer.links.length, 4);
+  assert.equal(config.portal.footer.links[0].newTab, true);
+  assert.equal(config.portal.footer.links[1].newTab, false);
+  assert.equal(config.portal.footer.links[2].newTab, false);
+  assert.equal(config.portal.footer.links[3].newTab, false);
+  assert.equal(config.warnings.length, 2);
+});
+
+test('DOM rendering keeps search when title area is hidden and hides footer separately', async () => {
+  const vm = require('node:vm');
+  class Element {
+    constructor(tag = 'div') {
+      this.tagName = tag.toUpperCase(); this.children = []; this.dataset = {}; this.attributes = {};
+      this.listeners = {}; this.textContent = ''; this.className = ''; this.hidden = false;
+    }
+    append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = [...children]; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(type, listener) { this.listeners[type] = listener; }
+    focus() {}
+  }
+  async function render(fixture) {
+    const ids = [...fromRoot('index.html').matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    const elements = Object.fromEntries(ids.map(id => [id, new Element()]));
+    const document = {
+      title: '',
+      documentElement: { style: { setProperty: () => {} } },
+      getElementById: id => { assert.ok(elements[id], `Missing DOM ID ${id}`); return elements[id]; },
+      createElement: tag => new Element(tag),
+      addEventListener: () => {},
+      activeElement: null
+    };
+    vm.runInNewContext(fromRoot('assets/portal.js'), {
+      window: { PurtlCore: core, PurtlYamlLite: yaml, location: { href: 'http://localhost:8000/', protocol: 'http:' } },
+      document, console, fetch: async () => ({ ok: true, text: async () => fixture })
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    return elements;
+  }
+
+  const studio = await render(fromRoot('examples/studio-resources.yaml'));
+  assert.equal(studio['intro-copy'].hidden, true);
+  assert.equal(studio['intro'].hidden, false, 'Search-only row remains visible');
+  assert.match(studio['intro'].className, /intro--search-only/);
+  assert.equal(studio['search-wrap'].hidden, false);
+  assert.equal(studio['footer'].hidden, false);
+  assert.equal(studio['footer-mark'].hidden, true);
+  assert.equal(studio['footer-links'].hidden, false);
+  assert.equal(studio['footer-links'].children.length, 2);
+  assert.equal(studio['footer-links'].children[0].target, '_blank');
+  assert.equal(studio['footer-links'].children[0].rel, 'noopener noreferrer');
+  assert.equal(studio['footer-links'].children[1].target, undefined);
+
+  const hiddenFooterConfig = `portal:\n  title_area:\n    enabled: true\n  footer:\n    enabled: false\nsettings:\n  search: true\nsections: []\n`;
+  // Inline [] is not supported in the fallback parser; use an empty top-level sequence instead.
+  const withoutFooter = await render(hiddenFooterConfig.replace('sections: []', 'sections:\n  - title: Sample\n    items:\n      - title: Link\n        url: https://example.org'));
+  assert.equal(withoutFooter['intro-copy'].hidden, false);
+  assert.equal(withoutFooter['footer'].hidden, true);
+  assert.equal(withoutFooter['search-wrap'].hidden, false);
+  assert.match(withoutFooter['page-shell'].className, /page-shell--no-footer/);
+
+  const noIntroOrSearch = await render(`portal:\n  title_area:\n    enabled: false\n  footer:\n    enabled: false\nsettings:\n  search: false\nsections:\n  - title: Sample\n    items:\n      - title: Link\n        url: https://example.org`);
+  assert.equal(noIntroOrSearch['intro'].hidden, true);
+  assert.equal(noIntroOrSearch['footer'].hidden, true);
+  assert.match(noIntroOrSearch['page-shell'].className, /page-shell--no-intro/);
+});
+
+test('public documentation links in README resolve to actual files', () => {
+  const readme = fromRoot('README.md');
+  for (const match of readme.matchAll(/\]\((docs\/[^)]+\.md|CONTRIBUTING\.md|CHANGELOG\.md|LICENSE)\)/g)) {
+    assert.ok(fs.existsSync(path.join(__dirname, '..', match[1])), `Missing documented file ${match[1]}`);
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'configuration.md')));
+  assert.match(fromRoot('docs/configuration.md'), /footer\.links/);
+});

@@ -1,208 +1,139 @@
 # Purtl
 
-**A lightweight, YAML-driven portal for curated links and resources.**
+**A small, YAML-driven portal for curated links, resources and tools.**
 
-Purtl is a single-page static web portal. Use it to organise teaching links, digital tools, reference libraries, studio resources or another collection. The first configuration is an example teaching portal; there is no teaching-specific logic in the renderer.
+Purtl turns a single configuration file into a responsive, searchable resource portal. It is suitable for teaching teams, studios, staff directories, research groups or personal collections. Its example content is about teaching; the application itself is not course-specific.
+
+No CMS, database, sign-in, JavaScript framework or build step is required.
 
 ## Features
 
-- A single `portal.yaml` file controls portal identity, sections, section order, links, notes, pinned resources and optional academic period metadata.
-- Each section independently chooses `layout: list` or `layout: grid`.
-- `pinned: true` also displays an existing resource in Quick Access; there is no second copy to maintain in YAML.
-- Optional plaintext note blocks (`type: text`) can appear anywhere among links. In grid sections, notes span the full width.
-- Fast client-side search (`/` to focus; `Esc` to clear), full-width responsive sections, and no navigation sidebar.
-- Icons use [Lucide](https://lucide.dev/icons/); set icon names in YAML.
-- Theme colours are configured in YAML, without modifying CSS. The default aesthetic is a soft, indigo/teal palette with rounded cards.
-- No database, account, tracking, build step, or deployment framework is required.
+- **YAML-managed content:** portal title, description, links, notes, sections and their order live in `portal.yaml`.
+- **Two section layouts:** choose `layout: list` or `layout: grid` independently for each section.
+- **Quick Access:** `pinned: true` adds a shortcut while keeping the original link in its section.
+- **Optional title area and footer:** independently show or hide either region without changing the other; footer supports an editable text line and link collection.
+- **Compact search:** filter links using the search box or press `/` to focus it. Search remains available when the title area is hidden.
+- **Configurable identity:** two hex colour values, Lucide icons, and an optional term/semester label.
+- **Static deployment:** works on GitHub Pages or any HTTP static server, including subdirectories.
 
-## Run locally
+## Quick start
 
-Opening `index.html` by double-clicking it will **not** work in most browsers because `fetch()` cannot load a local YAML file from a `file://` URL. Start a small static HTTP server in the project folder:
+1. Download or clone this repository and open the project directory.
+2. Start a local server (Python 3 is an example):
 
-```sh
-cd purtl
-python3 -m http.server 8000
-```
+   ```sh
+   python3 -m http.server 8000
+   ```
 
-Open **http://localhost:8000/** in your browser. Stop the server with **Ctrl+C**.
+3. Open <http://localhost:8000/> in your browser.
+4. Edit **`portal.yaml`**, then refresh the page. Replace the placeholder `example.org` links before publishing.
 
-Alternatively, use VS Code's Live Server extension or any equivalent static file server.
+Do not open `index.html` using `file://`; browsers generally block loading the adjacent YAML file that way.
 
-## Edit the portal
-
-All content is defined in **`portal.yaml`**. Change the example information and URLs before sharing with your team; several demonstration links deliberately point to `example.org`.
+## A minimal configuration
 
 ```yaml
 portal:
-  title: "My resources"
-  description: "A short introduction."
-  # eyebrow: "Optional label above page title"
-  # caption: "Optional header label"
-  footer: "Optional footer text."
+  title: "My resource portal"
+  description: "Useful links, collected in one place."
+  title_area:
+    enabled: true
+  footer:
+    enabled: true
+    text: "Maintained by the team."
+    show_credit: true
+    links:
+      - title: "Contact"
+        url: "mailto:hello@example.org"
+      - title: "Documentation"
+        url: "https://example.org/docs"
 
 theme:
-  primary: "#4f46e5" # indigo
-  accent: "#0f766e"  # teal
+  primary: "#4f46e5"
+  accent: "#0f766e"
 
 quick_access:
   enabled: true
-  title: "Start here"
-  # eyebrow: "Optional label above quick-access heading"
+  title: "Quick access"
 
 settings:
   search: true
 
 sections:
-  - id: guides
-    title: "Guides"
-    description: "Help and references"
-    layout: list # or grid
-    enabled: true
+  - id: essentials
+    title: "Essentials"
+    layout: list
     items:
-      - type: text
-        heading: "Before you start"
-        content: "A brief note to visitors."
       - type: link
-        title: "A useful resource"
-        description: "Optional short description"
+        title: "Reference library"
         url: "https://example.org/"
         icon: "book-open"
         pinned: true
-        enabled: true
-        new_tab: true
+      - type: text
+        content: "Resources are curated by the portal maintainer."
+
+  - id: tools
+    title: "Tools"
+    layout: grid
+    items:
+      - type: link
+        title: "Useful tool"
+        url: "./tools/"
+        icon: "wrench"
 ```
 
-**Field reference**
+Set `portal.title_area.enabled: false` to hide the large title/description surface. Set `portal.footer.enabled: false` to hide the entire footer (including its links and credit). These switches are independent. If the title area is hidden and search is enabled, search remains accessible in a compact row.
 
-| Field | Meaning |
+## Documentation
+
+Detailed guides are maintained in **[`docs/`](docs/README.md)**:
+
+| Guide | Covers |
 | --- | --- |
-| `portal.title` | Main page heading; defaults to “Resource portal”. |
-| `portal.eyebrow`, `description`, `caption`, `footer` | Optional text in corresponding positions. |
-| `portal.period` | Optional metadata indicator, described below. |
-| `theme.primary`, `theme.accent` | Optional colours for the site identity and secondary highlights. Hex values such as `#4f46e5`; defaults are indigo and teal. |
-| `quick_access.enabled` | Hide/show automatically collected pinned links. Defaults to true. |
-| `quick_access.title`, `eyebrow` | Heading and optional small label for the pinned area. |
-| `settings.search` | Enable or disable search. Defaults to true. |
-| `sections[].id` | URL anchor and stable identifier; should be unique and use letters, numbers or hyphens. |
-| `sections[].title`, `description` | Section heading and optional supporting text. |
-| `sections[].layout` | `list` (default) or `grid`; independent for each section. |
-| `sections[].enabled` | Set `false` to hide a whole section. |
-| `sections[].items[]` | An ordered mixture of `link` and `text` items. |
-| Link `title`, `url` | Required fields; links without valid HTTP(S), mailto or relative URLs are skipped. |
-| Link `description`, `icon` | Optional description and Lucide icon name (`link` default). |
-| Link `pinned` | `true` makes the link appear in Quick Access as well. |
-| Link `enabled` | `false` hides the item everywhere, including Quick Access. |
-| Link `new_tab` | Override link-opening behaviour. Absolute external HTTP(S) links open a new tab by default; relative links do not. |
-| Link `tags` | Optional array of extra keywords to include in search; not displayed. |
-| Text `heading`, `content` | Optional heading and plain text. Use `>` or `|` for longer text. |
+| [Getting started](docs/getting-started.md) | Local setup, editing, and previewing example portals |
+| [Configuration reference](docs/configuration.md) | Complete YAML fields, defaults, validation and footer links |
+| [Layouts and content](docs/layouts-and-content.md) | Lists, grids, text blocks, pinned links and search |
+| [Appearance and icons](docs/appearance-and-icons.md) | Primary/accent colours, Lucide, and CSS adjustments |
+| [Academic period](docs/academic-period.md) | Manual or date-based term/semester labels |
+| [Deployment](docs/deployment.md) | GitHub Pages, subdirectories and static hosting |
+| [Development](docs/development.md) | Architecture, testing, compatibility and contributing |
+| [Troubleshooting](docs/troubleshooting.md) | Common configuration and browser issues |
+| [Publishing checklist](docs/publishing-checklist.md) | Public-repository review, licensing and security |
 
-### Appearance and layout
+## Repository structure
 
-The interface uses all available viewport width (with responsive side padding), and there is **no table-of-contents sidebar**. At large viewport widths, list sections flow into two or three columns of compact resource rows. Grid sections expand to fit their available space. The first layout is intended for a practical resource directory, not a metrics dashboard.
-
-Two YAML colours control the visual identity:
-
-```yaml
-theme:
-  primary: "#4f46e5"  # Indigo: logo, search focus, grid/list icons, softly tinted header
-  accent: "#0f766e"   # Teal: period chip, pinned-resource icons, text notes
+```text
+purtl/
+├── index.html           # Static application shell
+├── portal.yaml          # Your editable content and settings
+├── assets/              # CSS, JavaScript, fallback parser and favicon
+├── docs/                # User and developer documentation
+├── examples/            # Alternative portal configurations
+├── tests/               # Node.js smoke and configuration tests
+├── README.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+└── LICENSE
 ```
-
-Both values must be quoted 3- or 6-digit hexadecimal codes. Invalid colours fall back to defaults and generate a warning. If a chosen colour is too light to use for text, Purtl automatically calculates a darker, legible text variant while preserving the original value for background tints. The layout, radii, typography, and neutral colours remain in `assets/styles.css`; only the two brand colours are controlled by YAML. Purtl uses Tailwind-inspired colour and spacing principles, but **does not require Tailwind CSS or a build step**.
-
-The optional `portal.eyebrow`, `portal.caption` and `quick_access.eyebrow` fields remain available, but are omitted from the example configuration. Sections no longer render numbered eyebrow labels or redundant resource counters.
-
-### Academic period indicator
-
-The academic period is entirely optional and is **only a header label**, not a filter for courses or resources. It is configured in `portal.period`.
-
-Manual **term** example:
-
-```yaml
-period:
-  enabled: true
-  mode: manual
-  system: terms
-  year: 2027
-  current: 1
-```
-
-Manual **semester** example (switch the system; nothing else changes):
-
-```yaml
-period:
-  enabled: true
-  mode: manual
-  system: semesters
-  year: 2027
-  current: 2
-```
-
-Automatic mode uses your supplied date boundaries, using the visitor's local date. Outside a configured period, it displays the year only. There are no hard-coded university teaching dates.
-
-```yaml
-period:
-  enabled: true
-  mode: automatic
-  system: semesters
-  year: auto
-  schedule:
-    - current: 1
-      start: "2027-02-01"
-      end: "2027-06-30"
-    - current: 2
-      start: "2027-07-01"
-      end: "2027-11-30"
-```
-
-The `schedule` fields require `YYYY-MM-DD` dates (quoted as strings). You may also add `label: "Summer term"` to any matching period for custom wording. With `system: custom`, use `prefix: "BLOCK"` to display a label such as `2027 · BLOCK 2`.
-
-Set `enabled: false` or remove the `period` block entirely if you don't need it.
-
-### Icons
-
-All icons come from [Lucide's icon catalogue](https://lucide.dev/icons/). In YAML, enter the kebab-case name shown on the catalogue page, without an image path.
-
-Common choices:
-
-`accessibility`, `archive`, `arrow-up-right`, `book-open`, `briefcase-business`, `building-2`, `calendar-days`, `calculator`, `chart-column`, `check-check`, `clipboard-check`, `clipboard-list`, `code-2`, `file-text`, `folder-open`, `git-branch`, `graduation-cap`, `heart-handshake`, `help-circle`, `home`, `image`, `info`, `layers`, `layout-grid`, `library`, `lightbulb`, `link`, `list`, `mail`, `map`, `message-circle`, `monitor`, `notebook-pen`, `panel-top`, `search`, `settings`, `shapes`, `shield-check`, `square-arrow-out-up-right`, `star`, `users`, `wrench`.
-
-## Deployment
-
-Purtl works on **GitHub Pages**, on any static hosting service, or under a subdirectory of an existing site. Keep the project files together and serve the folder as static files. No server-side logic is necessary.
-
-For GitHub Pages using a branch:
-
-1. Create a repository (for example `purtl`) and push the files to `main`.
-2. In your repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, **main**, and **/(root)**.
-4. The portal will be hosted at your GitHub Pages URL. Check the URL GitHub provides.
-
-Link URLs are used as written. External `https://` URLs work anywhere. For links to files *inside the same portal*, prefer `./relative-path` so they continue to work under a GitHub Pages project subdirectory. An initial `/` points to the hostname root instead.
-
-## Dependencies and compatibility
-
-The page uses two version-pinned browser libraries, loaded from a CDN:
-
-- [`js-yaml` 4.1.0](https://github.com/nodeca/js-yaml) for complete YAML parsing ([MIT](https://github.com/nodeca/js-yaml/blob/4.1.0/LICENSE));
-- [`lucide` 0.468.0](https://lucide.dev/) for icons ([ISC](https://lucide.dev/license)).
-
-**No package manager or build process is required**, but these scripts need an internet connection when the page loads. If the YAML library is unavailable, a bundled small YAML parser supports the example configurations and basic YAML mappings/sequences; advanced YAML features (anchors, tags, inline collection syntax) require `js-yaml`. If the Lucide CDN is unavailable, simple placeholder symbols appear in place of icons. For a fully offline future release, vendor both libraries locally.
-
-Text is inserted as text, not HTML. URLs are restricted to HTTP(S), `mailto:`, or valid relative routes. A public portal should contain no passwords, private files, or confidential information: the YAML is accessible to anyone who can access the page.
 
 ## Tests
 
-The included smoke tests use Node.js's built-in test runner (no npm dependencies):
+With Node.js installed, run:
 
 ```sh
 node --test tests/smoke.test.js
 ```
 
-## Example configuration
+Tests use the built-in Node test runner; `npm install` is not necessary.
 
-`examples/studio-resources.yaml` shows an entirely different portal. `examples/teaching-resources.yaml` holds the tested teaching sample independently of the user-editable `portal.yaml`. To preview it, temporarily replace the root `portal.yaml` with a copy of that file (back up your original first).
+## Dependencies and privacy
 
-## Scope of the prototype
+Purtl loads version-pinned browser scripts for [js-yaml](https://github.com/nodeca/js-yaml) (YAML parsing) and [Lucide](https://lucide.dev/) (icons) from jsDelivr. It includes a limited YAML fallback parser and icon placeholders when those resources are unavailable. Network access is recommended for full compatibility; see [Development](docs/development.md) for details.
 
-This is the second functional increment (0.2.0), building on the YAML-driven first prototype. The 0.2.0 overlay patch intentionally does not include `portal.yaml` so an existing customised portal remains intact. It does **not** include user authentication, visual YAML editing, nested groups, content syncing, calendars, or live integrations. Select an open-source licence before publishing a public repository; no project licence has been chosen in this prototype.
+Purtl has no built-in analytics, accounts or storage. **Anything in `portal.yaml` is public to visitors who can reach the site.** Do not place private credentials or unpublished staff/student information in the configuration. Links to restricted resources do not grant access to those resources.
+
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and pull-request guidance. Purtl is supplied under the [MIT License](LICENSE). Review the copyright attribution and sample content before publishing your own public fork.
+
+Purtl v0.3.0. See [CHANGELOG.md](CHANGELOG.md) for changes.

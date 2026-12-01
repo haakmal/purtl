@@ -3,7 +3,18 @@
 portal:
   title: "Teaching resources"
   description: "Tools, references and essential links for the teaching team, all in one place."
-  footer: "A curated collection of resources."
+  title_area:
+    enabled: true  # set false to hide the title and description
+
+  footer:
+    enabled: true  # independent of the title area
+    text: "A curated collection of resources."
+    show_credit: true
+    links:
+      - title: "University website"
+        url: "https://www.unsw.edu.au/"
+      - title: "Accessibility"
+        url: "https://www.w3.org/WAI/"
 
   period:
     enabled: true

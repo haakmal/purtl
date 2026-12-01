@@ -1,67 +1,67 @@
-# Purtl 0.2.0 — Front-end refresh
+# Purtl v0.3.0 — Overlay update
 
-## Changes
+This release adds independently configurable title and footer regions, footer navigation links, and a complete public-facing documentation set. It is compatible with portals created using v0.2.0.
 
-- Removed the left-hand table of contents and all related JavaScript and CSS.
-- Full-width, responsive content area with adaptable list and grid layouts.
-- Removed generated section-number eyebrows and section resource counts.
-- Introduced a quieter, softly rounded editorial design with subtle Tailwind-like surfaces.
-- Added two YAML-configurable colours with safe hexadecimal validation and automatically
-  legible foreground colours for text and icons.
-- Preserved existing links, pinned resources, search, text blocks and the academic-period display.
-- Decoupled automated tests from your personal `portal.yaml` by introducing a teaching sample fixture.
+## What's included
 
-## Add a theme to your existing `portal.yaml`
+- `portal.title_area.enabled`: hide/show the large page title and description. Search stays usable in compact form if `settings.search: true`.
+- `portal.footer.enabled`: hide/show the complete footer independently of the title area.
+- `portal.footer.text`, `show_credit` and `links[]`: configurable footer copy, credit and compact navigation links.
+- Existing string footer configuration (`portal.footer: "..."`) continues to work.
+- Updated example configurations, regression tests, README, complete `docs/` guides, changelog, contribution guide and MIT licence.
 
-Append the following **top-level block** (not nested beneath `portal` or `settings`):
+## Your portal.yaml will not be overwritten
+
+The **overlay archive intentionally omits `portal.yaml`**. The full release archive includes the updated teaching example as its `portal.yaml`; use that archive for new installations, not for updating an existing customised portal.
+
+To try the new controls, add or adapt this block under your existing `portal:` key:
 
 ```yaml
-theme:
-  primary: "#4f46e5"
-  accent: "#0f766e"
+  title_area:
+    enabled: true
+  footer:
+    enabled: true
+    text: "Your footer text"
+    show_credit: true
+    links:
+      - title: "Contact"
+        url: "mailto:hello@example.org"
+      - title: "Information"
+        url: "https://example.org/"
 ```
 
-Both keys are optional. Without them, Purtl uses these colours automatically.
-The rest of your `portal.yaml` is unchanged. Optional portal and quick-access eyebrow
-fields still work, but no numbered labels are generated for sections.
+Do **not** add a second `portal:` key. Remove or replace any existing `footer: "..."` line when switching to the mapping format above. Links may specify `enabled: false` or `new_tab: false` as needed.
 
-## Apply the overlay patch to a Git repository
+## Apply patch in Git
 
-1. Confirm your working tree is clean with `git status` and create a safety branch:
+1. Check local changes and make a safety branch:
 
    ```sh
-   git switch -c update/purtl-0.2.0
+   git status
+   git switch -c update/purtl-0.3.0
    ```
 
-2. Extract `purtl-v0.2.0-overlay.zip` **into your repository root**, allowing the
-   included files to overwrite their old versions. This patch deliberately omits
-   `portal.yaml` and does not remove any file containing your resources.
-3. Optionally add the `theme:` block shown above to your `portal.yaml`.
-4. Test from the project root:
+2. Extract the overlay archive into the **repository root**, replacing the included files. It updates code, examples, tests and documentation but leaves `portal.yaml` untouched. Back up `examples/` first if you personally modified those demonstration files.
+3. Update `portal.yaml` manually with the optional block above.
+4. Validate and preview:
 
    ```sh
    node --test tests/smoke.test.js
    python3 -m http.server 8000
    ```
 
-   Open <http://localhost:8000> and check wide and narrow window sizes.
-   Stop the local server with Ctrl+C.
-5. Commit:
+   Visit <http://localhost:8000/>; check title on/off, footer on/off, footer links and mobile layout. Stop the server with Ctrl+C.
+5. Review `git diff`, then commit:
 
    ```sh
    git add .
-   git commit -m "Refresh Purtl layout and add YAML colour theme"
+   git commit -m "Add configurable title and footer and publish documentation"
    ```
 
-### Rollback
+## Rollback
 
-- Before committing, discard the patch files with `git restore .` and remove any
-  new untracked patch files using `git status` and `rm` as appropriate.
-- After committing, use `git revert <commit-sha>` to create a new commit that
-  undoes the update while preserving history.
+Before committing, run `git restore .` to reset tracked files and inspect `git status` before manually deleting any new files introduced by the patch (such as `docs/`). **Do not delete your user-maintained portal.yaml.** If committed, run `git revert <commit-sha>` and push the revert to preserve repository history.
 
-## Notes
+## Licensing note
 
-The visual language is inspired by modern Tailwind UI conventions, but Purtl remains
-plain CSS and JavaScript without a build process. This release does not add Tailwind
-as a dependency.
+An MIT `LICENSE` has been included as a conventional, permissive open-source baseline. Before public release, review the copyright attribution, licences of the CDN dependencies, and the sample content. This archive does not create or configure your GitHub repository for you.
